@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShieldX Protection</title>
+<style>
+body{background:#0b0b0b;font-family:Arial;color:#fff;margin:0}
+.box{width:380px;margin:120px auto;background:#111;padding:25px;border-radius:12px;text-align:center}
+input,button{width:100%;padding:12px;margin-top:12px;border-radius:8px;border:none}
+button{background:#00ff88;font-weight:bold;cursor:pointer}
+.loader{display:none;margin-top:15px}
+
+/* DASHBOARD */
+.dashboard{display:none}
+.nav{display:flex;gap:10px;background:#0f0f0f;padding:10px}
+.nav button{flex:1;background:#111;color:#fff}
+.nav button.active{background:#00ff88;color:#000}
+
+.page{display:none;padding:20px}
+.page.active{display:block}
+
+.card{background:#111;padding:15px;margin-bottom:12px;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #222;text-align:left}
+.action{background:#00ff88;border:none;padding:6px 10px;border-radius:5px;font-weight:bold}
+.danger{background:#ff4757;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+<h2>ShieldX Protection</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="license" placeholder="SHIELDX-XXXX-XXXX">
+<button onclick="login()">Verify License</button>
+<div class="loader" id="loader">🔐 Verifying...</div>
+<p id="msg"></p>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+
+<div class="nav">
+<button class="active" onclick="openTab('home')">Home</button>
+<button onclick="openTab('players')">Players</button>
+<button onclick="openTab('protection')">Protection</button>
+<button onclick="openTab('logs')">Logs</button>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="home">
+<div class="card">🛡️ Protection Status: <b style="color:#00ff88">ACTIVE</b></div>
+<div class="card">🌐 Server Status: ONLINE</div>
+<div class="card">👥 Players: 32 / 64</div>
+</div>
+
+<!-- PLAYERS -->
+<div class="page" id="players">
+<h3>Players Online</h3>
+<table>
+<tr><th>Name</th><th>ID</th><th>Action</th></tr>
+<tr>
+<td>Player_One</td><td>12</td>
+<td>
+<button class="action" onclick="spectate('Player_One')">Spectate</button>
+<button class="action danger" onclick="ban('Player_One')">Ban</button>
+</td>
+</tr>
+<tr>
+<td>Player_Two</td><td>41</td>
+<td>
+<button class="action" onclick="spectate('Player_Two')">Spectate</button>
+<button class="action danger" onclick="ban('Player_Two')">Ban</button>
+</td>
+</tr>
+</table>
+</div>
+
+<!-- PROTECTION -->
+<div class="page" id="protection">
+<h3>Protection Systems</h3>
+<div class="card"><button onclick="log('Events Guard Toggled')">Toggle Events Guard</button></div>
+<div class="card"><button onclick="log('Anti Cheat Restarted')">Restart Anti-Cheat</button></div>
+<div class="card"><button onclick="log('Global Scan Started')">Run Global Scan</button></div>
+</div>
+
+<!-- LOGS -->
+<div class="page" id="logs">
+<h3>Security Logs</h3>
+<div class="card" id="logBox">No logs yet</div>
+</div>
+
+</div>
+
+<script>
+const licenses = JSON.parse(localStorage.getItem("shieldx_licenses")) || [];
+
+function login(){
+  const email=emailInput.value.trim();
+  const key=licenseInput.value.trim();
+  loader.style.display="block";
+  msg.innerText="";
+
+  setTimeout(()=>{
+    loader.style.display="none";
+    const ok = licenses.find(l=>l.email===email && l.key===key && l.status==="active");
+    if(!ok){msg.innerText="Invalid license";return;}
+    loginBox.style.display="none";
+    dashboard.style.display="block";
+  },1200);
+}
+
+function openTab(id){
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  event.target.classList.add("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function spectate(name){
+  log("Spectating "+name);
+  alert("Spectating "+name);
+}
+
+function ban(name){
+  log("Banned "+name);
+  alert(name+" has been banned");
+}
+
+function log(text){
+  const box=document.getElementById("logBox");
+  if(box.innerText==="No logs yet") box.innerText="";
+  box.innerHTML += "• "+text+"<br>";
+}
+
+const emailInput=document.getElementById("email");
+const licenseInput=document.getElementById("license");
+const loader=document.getElementById("loader");
+const msg=document.getElementById("msg");
+</script>
+
+</body>
+</html>

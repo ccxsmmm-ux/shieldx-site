@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShieldX Owner Panel</title>
+<style>
+body{background:#0b0b0b;color:#fff;font-family:Arial}
+.box{width:700px;margin:40px auto;background:#111;padding:20px;border-radius:10px}
+input,button{padding:10px;border-radius:6px;border:none}
+button{background:#00ff88;font-weight:bold;cursor:pointer}
+table{width:100%;margin-top:20px;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #222;text-align:left}
+.status-active{color:#00ff88}
+.status-disabled{color:#ff4757}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>🛡️ ShieldX – Owner Control</h2>
+
+<input id="email" placeholder="Customer Email">
+<button onclick="create()">Create License</button>
+
+<p id="msg"></p>
+
+<table>
+<thead>
+<tr>
+<th>Email</th>
+<th>License</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+
+<script>
+const MAX = 50;
+
+function getLicenses(){
+  return JSON.parse(localStorage.getItem("shieldx_licenses")||"[]");
+}
+
+function saveLicenses(d){
+  localStorage.setItem("shieldx_licenses",JSON.stringify(d));
+}
+
+function create(){
+  let email = document.getElementById("email").value.trim();
+  if(!email) return alert("Email required");
+
+  let data = getLicenses();
+  if(data.length >= MAX) return alert("Max 50 licenses reached");
+
+  let key = "SHIELDX-" + Math.random().toString(36).substr(2,4).toUpperCase()
+            + "-" + Math.random().toString(36).substr(2,4).toUpperCase();
+
+  data.push({email, key, status:"active"});
+  saveLicenses(data);
+  document.getElementById("msg").innerText = "Created: " + key;
+  load();
+}
+
+function toggle(i){
+  let data = getLicenses();
+  data[i].status = data[i].status==="active"?"disabled":"active";
+  saveLicenses(data);
+  load();
+}
+
+function load(){
+  let data = getLicenses();
+  let html="";
+  data.forEach((l,i)=>{
+    html+=`
+    <tr>
+      <td>${l.email}</td>
+      <td>${l.key}</td>
+      <td class="status-${l.status}">${l.status}</td>
+      <td><button onclick="toggle(${i})">Toggle</button></td>
+    </tr>`;
+  });
+  document.getElementById("list").innerHTML = html;
+}
+load();
+</script>
+</body>
+</html>
